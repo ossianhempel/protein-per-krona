@@ -1,6 +1,12 @@
 // Each ID identifies one flavour, pack size and retailer. Define a new ID for a new variant.
 export const catalog = [
   {
+    id: 'mutant-whey-vanilla-2270', brand: 'Mutant', name: 'Whey',
+    flavour: 'Vanilla Ice Cream', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat, hydrolyserat vassleprotein och vassleproteinisolat',
+    weight: 2270, protein: 22 / 37 * 100, retailer: 'Bodypower', source: 'bodypower', sku: '200600',
+    url: 'https://www.bodypower.se/kosttillskott-1/protein/proteinpulver/mutant-whey-vanilla-ice-cream-2-27kg',
+  },
+  {
     id: 'atron-whey-vanilla', brand: 'Atron', name: 'Wheyprotein',
     flavour: 'Vaniljdrömmar', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat',
     weight: 750, protein: 73.8, retailer: 'Atron', source: 'shopify',
