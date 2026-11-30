@@ -398,3 +398,18 @@ summary:hover { color: var(--ink); }
   .comparison th:nth-child(2) { width: 8rem; }
   .comparison td .mobile-price { display: block; font-weight: 400; white-space: normal; }
 }
+
+.analytics-choice {
+  position: fixed;
+  z-index: 10;
+  inset: auto 1rem 1rem;
+  max-width: 29rem;
+  margin-inline: auto;
+  padding: 1rem;
+  background: white;
+  color: #151515;
+  border: 1px solid currentColor;
+  box-shadow: 0 2px 12px #0002;
+}
+.analytics-choice p { margin: 0 0 .75rem; }
+.analytics-choice button { padding: .5rem .75rem; }
