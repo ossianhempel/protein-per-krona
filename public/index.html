@@ -98,6 +98,13 @@
     <a href="https://github.com/ossianhempel/protein-per-krona/issues/new?title=Produktf%C3%B6rslag&amp;body=L%C3%A4nk%20till%20produkten%20%28smak%20och%20storlek%29%3A%20">Föreslå en produkt</a>
     <a href="/api/prices">Prisdata (JSON)</a>
     <a href="https://github.com/ossianhempel/protein-per-krona">Källkod på GitHub</a>
+    <button type="button" id="analytics-settings" hidden>Ändra kakinställningar</button>
   </footer>
+  <aside class="analytics-choice" aria-label="Besöksstatistik" hidden>
+    <p>Får vi använda Google Analytics för att räkna besökare? Google använder statistikkakor för att känna igen återkommande besök.</p>
+    <button type="button" id="analytics-allow">Tillåt statistik</button>
+    <button type="button" id="analytics-deny">Avstå</button>
+  </aside>
+  <script type="module" src="./analytics.js"></script>
 </body>
 </html>
