@@ -9,7 +9,7 @@ const brandLogos = {
   Myprotein: 'myprotein.png',
 };
 const date = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'long', timeZone: 'UTC' });
-const sek = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', minimumFractionDigits: 2 });
+const sek = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dayMilliseconds = 86400000;
 
 function distanceSquared(point, start, end = start) {
@@ -24,7 +24,8 @@ function distanceSquared(point, start, end = start) {
 function nearestObservation(plots, position, radius, dotRadius) {
   let nearest;
   let shortest = radius ** 2;
-  for (const { product, segments } of plots) {
+  for (const plot of plots) {
+    const { product, segments } = plot;
     for (const [segmentIndex, segment] of segments.entries()) {
       const first = segment[0];
       const last = segment.at(-1);
@@ -42,7 +43,7 @@ function nearestObservation(plots, position, radius, dotRadius) {
         if (distance > shortest || distance > hitRadius ** 2) continue;
         shortest = distance;
         const point = Math.abs(position.x - start.x) <= Math.abs(position.x - end.x) ? start : end;
-        nearest = { product, point };
+        nearest = { product, point, colour: plot.colour };
       }
     }
   }
@@ -76,54 +77,96 @@ function seriesLabel(product, point, anchor) {
   button.setAttribute('aria-describedby', description.id);
   button.style.top = `${anchor.y}px`;
   button.style.left = `${anchor.x}px`;
+
+  const head = document.createElement('span');
+  head.className = 'chart-label-head';
   const logo = brandLogos[product.brand];
   if (logo) {
     const image = new Image();
     image.src = `./brands/${logo}`;
     image.alt = product.brand;
-    button.append(image);
+    head.append(image);
   } else {
     const brand = document.createElement('strong');
+    brand.className = 'chart-label-brand';
     brand.textContent = product.brand;
-    button.append(brand);
+    head.append(brand);
   }
+  const price = document.createElement('span');
+  price.className = 'chart-label-price';
+  price.textContent = offer.normalized;
+  head.append(price);
+
   const name = document.createElement('span');
+  name.className = 'chart-label-name';
   name.textContent = product.name;
-  button.append(name, description);
+  button.append(head, name, description);
   return button;
 }
 
-export function chartControls(container, svg, plots, anchors, dotRadius, onSelect) {
+export function chartControls(container, svg, plots, anchors, dotRadius, onSelect, { guide, focusDot }) {
   const tooltip = document.createElement('div');
   tooltip.className = 'chart-tooltip';
   tooltip.hidden = true;
   tooltip.setAttribute('aria-hidden', 'true');
   const heading = document.createElement('strong');
   const detail = document.createElement('div');
+  detail.className = 'chart-tooltip-meta';
   const price = document.createElement('div');
+  price.className = 'chart-tooltip-price';
   const pack = document.createElement('div');
-  tooltip.append(heading, detail, price, pack);
+  pack.className = 'chart-tooltip-meta';
+  tooltip.append(heading, price, detail, pack);
   let previous;
+  let hoveredId = null;
 
-  function showTooltip({ product, point }, position) {
+  function setHover(productId) {
+    if (hoveredId === productId) return;
+    hoveredId = productId;
+    for (const element of container.querySelectorAll('[data-product-id]')) {
+      if (productId && element.dataset.productId === productId) element.dataset.hover = 'true';
+      else delete element.dataset.hover;
+    }
+  }
+
+  function showIndicator(point, colour) {
+    guide.setAttribute('x1', point.x);
+    guide.setAttribute('x2', point.x);
+    guide.removeAttribute('hidden');
+    focusDot.setAttribute('cx', point.x);
+    focusDot.setAttribute('cy', point.y);
+    focusDot.style.fill = colour;
+    focusDot.removeAttribute('hidden');
+  }
+
+  function hideIndicator() {
+    guide.setAttribute('hidden', '');
+    focusDot.setAttribute('hidden', '');
+  }
+
+  function showTooltip({ product, point, colour }, position) {
     if (previous?.product !== product || previous.point !== point) {
       previous = { product, point };
       const offer = offerDetails(product, point);
       heading.textContent = `${product.brand} ${product.name}`;
-      detail.textContent = `${offer.dateLabel} · ${offer.variant}`;
       price.textContent = `${offer.normalized} / 100 g protein`;
+      detail.textContent = `${offer.dateLabel} · ${offer.variant}`;
       pack.textContent = offer.pack;
     }
+    setHover(product.id);
+    showIndicator(point, colour);
     tooltip.hidden = false;
-    const right = position.x + 10;
-    const left = right + tooltip.offsetWidth <= container.clientWidth ? right : position.x - tooltip.offsetWidth - 10;
+    const right = position.x + 12;
+    const left = right + tooltip.offsetWidth <= container.clientWidth ? right : position.x - tooltip.offsetWidth - 12;
     tooltip.style.left = `${Math.max(0, left)}px`;
-    const above = position.y - tooltip.offsetHeight - 9;
-    tooltip.style.top = `${above >= 0 ? above : position.y + 10}px`;
+    const above = position.y - tooltip.offsetHeight - 10;
+    tooltip.style.top = `${above >= 0 ? above : position.y + 12}px`;
   }
 
   function hideTooltip() {
     tooltip.hidden = true;
+    setHover(null);
+    hideIndicator();
   }
 
   function pointerPosition(event) {
@@ -134,7 +177,7 @@ export function chartControls(container, svg, plots, anchors, dotRadius, onSelec
   svg.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
     const position = pointerPosition(event);
-    const hit = nearestObservation(plots, position, 11, dotRadius);
+    const hit = nearestObservation(plots, position, 12, dotRadius);
     svg.classList.toggle('chart-hit', Boolean(hit));
     if (hit) showTooltip(hit, position);
     else hideTooltip();
@@ -145,7 +188,7 @@ export function chartControls(container, svg, plots, anchors, dotRadius, onSelec
   });
   svg.addEventListener('click', (event) => {
     const position = pointerPosition(event);
-    const hit = nearestObservation(plots, position, event.pointerType === 'touch' ? 18 : 11, dotRadius);
+    const hit = nearestObservation(plots, position, event.pointerType === 'touch' ? 18 : 12, dotRadius);
     if (!hit) {
       hideTooltip();
       return;
@@ -155,10 +198,10 @@ export function chartControls(container, svg, plots, anchors, dotRadius, onSelec
   });
 
   const buttons = anchors.map(({ plot, point, x, y }) => {
-    const { product } = plot;
+    const { product, colour } = plot;
     const button = seriesLabel(product, point, { x, y });
-    button.style.setProperty('--brand-colour', plot.colour);
-    const showLatest = () => showTooltip({ product, point }, { x, y });
+    button.style.setProperty('--brand-colour', colour);
+    const showLatest = () => showTooltip({ product, point, colour }, { x: point.x, y: point.y });
     button.addEventListener('focus', showLatest);
     button.addEventListener('blur', hideTooltip);
     button.addEventListener('pointerenter', showLatest);

@@ -24,30 +24,45 @@
   </header>
   <main id="main" class="shell">
     <section id="prishistorik" class="chart-section" aria-labelledby="title">
-      <header class="section-heading">
-        <div class="recommendation-card">
-          <span class="recommendation-trophy" aria-hidden="true">🏆</span>
-          <div>
-            <h1 id="title">Rekommenderat köp just nu:</h1>
-            <p id="recommendation" role="status">Hämtar priser …</p>
-          </div>
+      <div class="recommendation-card">
+        <div class="recommendation-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
         </div>
+        <div class="recommendation-content">
+          <h1 id="title" class="recommendation-eyebrow">Rekommenderat köp just nu</h1>
+          <div id="recommendation" class="recommendation-body" role="status">Hämtar priser …</div>
+        </div>
+      </div>
+      <div class="chart-toolbar">
         <div class="chart-filters">
-          <label for="type" class="select-label">Proteintyp
+          <label for="type" class="filter-field">
+            <span class="filter-label">Proteintyp</span>
             <select id="type" autocomplete="off" disabled><option value="Vassle" selected>Vassle</option></select>
           </label>
-          <label for="range" class="select-label">Period
-            <select id="range" disabled><option value="30">30 dagar</option><option value="90">90 dagar</option><option value="365">1 år</option></select>
-          </label>
+          <div class="filter-field">
+            <span id="range-label" class="filter-label">Period</span>
+            <div id="range" class="segmented" role="group" aria-labelledby="range-label">
+              <button type="button" data-days="30" aria-pressed="true" disabled>30 dagar</button>
+              <button type="button" data-days="90" aria-pressed="false" disabled>90 dagar</button>
+              <button type="button" data-days="365" aria-pressed="false" disabled>1 år</button>
+            </div>
+          </div>
         </div>
-      </header>
+        <button type="button" id="clear-highlight" class="clear-highlight" hidden>Rensa markering</button>
+      </div>
       <noscript><p>Aktivera JavaScript för att visa priserna.</p></noscript>
       <div id="chart" class="chart" role="group" aria-label="Prishistorik laddas"></div>
-      <p role="status" class="chart-status">Kr / 100 g protein. <span id="chart-status">Hämtar prisobservationer …</span></p>
-      <div class="chart-actions">
-        <p>Peka för att se priset. Klicka på en linje eller etikett för att markera produkten.</p>
-        <button type="button" id="clear-highlight" disabled>Rensa markering</button>
-      </div>
+      <p role="status" class="chart-caption">
+        <span id="chart-status">Hämtar prisobservationer …</span>
+        <span class="chart-hint">Peka för pris · klicka på en linje eller etikett för att markera.</span>
+      </p>
       <fieldset id="series" class="series" hidden><legend>Visa i diagrammet</legend></fieldset>
       <details id="history" hidden>
         <summary>Visa observationer som tabell</summary>

@@ -1,5 +1,5 @@
 import { dayNumber, priceRank, pricePer100g } from './prices.js';
-import { createSwatch, drawChart } from './chart.js';
+import { colourFor, createSwatch, drawChart } from './chart.js';
 
 const select = (id) => document.getElementById(id);
 const sek = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 2 });
@@ -33,9 +33,28 @@ function renderRecommendation(product, today) {
     return;
   }
   const last = product.history.at(-1);
-  const priceDate = last.day === today ? '' : ` · Pris från ${date.format(new Date(last.day))}`;
-  recommendation.replaceChildren(productLink(product),
-    ` · ${cost.format(price)} / 100 g protein hos ${product.retailer}${priceDate}`);
+  const priceDate = last.day === today ? '' : ` · pris från ${date.format(new Date(last.day))}`;
+
+  const info = document.createElement('div');
+  info.className = 'recommendation-product';
+  const link = productLink(product);
+  link.className = 'recommendation-link';
+  const meta = document.createElement('span');
+  meta.className = 'recommendation-meta';
+  meta.textContent = `${product.flavour} · ${number.format(product.weight)} g · hos ${product.retailer}${priceDate}`;
+  info.append(link, meta);
+
+  const metric = document.createElement('div');
+  metric.className = 'recommendation-metric';
+  const figure = document.createElement('strong');
+  figure.className = 'recommendation-price';
+  figure.textContent = cost.format(price);
+  const unit = document.createElement('span');
+  unit.className = 'recommendation-unit';
+  unit.textContent = 'per 100 g protein';
+  metric.append(figure, unit);
+
+  recommendation.replaceChildren(info, metric);
 }
 
 function addNote(parent, text) {
@@ -97,27 +116,39 @@ function setup({ products, today }) {
   type.disabled = false;
   type.addEventListener('change', renderProductVisibility);
 
-  const range = select('range');
-  range.disabled = false;
+  const rangeButtons = [...select('range').querySelectorAll('button[data-days]')];
+  let activeDays = Number(rangeButtons.find((button) => button.getAttribute('aria-pressed') === 'true').dataset.days);
+  for (const button of rangeButtons) {
+    button.disabled = false;
+    button.addEventListener('click', () => {
+      activeDays = Number(button.dataset.days);
+      for (const candidate of rangeButtons) {
+        candidate.setAttribute('aria-pressed', String(candidate === button));
+      }
+      renderChartAndHistory();
+    });
+  }
+
   const history = select('history');
   const datePicker = select('history-date');
   const fieldset = select('series');
   const chart = select('chart');
   const clearHighlight = select('clear-highlight');
   const highlighted = new Set();
-  const choices = products.map((product, colour) => {
+  const choices = sorted.map((product, colour) => {
     const label = document.createElement('label');
+    label.className = 'series-chip';
     label.dataset.productId = product.id;
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.checked = true;
-    label.append(input, createSwatch(colour), document.createTextNode(productName(product)));
+    label.append(input, createSwatch(), document.createTextNode(productName(product)));
     fieldset.append(label);
     return { product, colour, input, label };
   });
 
   function applyHighlight() {
-    clearHighlight.disabled = highlighted.size === 0;
+    clearHighlight.hidden = highlighted.size === 0;
     for (const item of document.querySelectorAll('[data-product-id]')) {
       const active = highlighted.has(item.dataset.productId);
       item.dataset.highlight = active ? 'selected' : highlighted.size ? 'muted' : '';
@@ -159,12 +190,11 @@ function setup({ products, today }) {
   }
 
   function renderChartAndHistory() {
-    const days = Number(range.value);
     const series = selectedSeries();
-    renderChart(series, days);
+    renderChart(series);
     const selectedDate = datePicker.value;
     const dates = [...new Set(series.flatMap(({ product }) => product.history
-      .filter(({ day }) => dayNumber(today) - dayNumber(day) < days)
+      .filter(({ day }) => dayNumber(today) - dayNumber(day) < activeDays)
       .map(({ day }) => day)))].sort().reverse();
     datePicker.replaceChildren(...dates.map((day) => new Option(date.format(new Date(day)), day)));
     if (dates.includes(selectedDate)) datePicker.value = selectedDate;
@@ -172,8 +202,8 @@ function setup({ products, today }) {
     renderHistory(series);
   }
 
-  function renderChart(series, days) {
-    select('chart-status').textContent = drawChart(chart, series, today, days, toggleHighlight);
+  function renderChart(series) {
+    select('chart-status').textContent = drawChart(chart, series, today, activeDays, toggleHighlight);
     const plotted = new Set([...chart.querySelectorAll('.chart-series')].map((series) => series.dataset.productId));
     for (const id of highlighted) {
       if (!plotted.has(id)) highlighted.delete(id);
@@ -182,7 +212,15 @@ function setup({ products, today }) {
   }
 
   function renderProductVisibility() {
-    for (const { product, label } of choices) label.hidden = !visibleProduct(product);
+    let colourIndex = 0;
+    for (const choice of choices) {
+      const visible = visibleProduct(choice.product);
+      choice.label.hidden = !visible;
+      if (visible) {
+        choice.colour = colourIndex++;
+        choice.label.style.setProperty('--series-colour', colourFor(choice.colour));
+      }
+    }
     const visibleProducts = sorted.filter(visibleProduct);
     renderRecommendation(visibleProducts[0], today);
     renderProducts(visibleProducts, today);
@@ -191,13 +229,12 @@ function setup({ products, today }) {
 
   fieldset.hidden = false;
   fieldset.addEventListener('change', renderChartAndHistory);
-  range.addEventListener('change', renderChartAndHistory);
   datePicker.addEventListener('change', () => renderHistory(selectedSeries()));
   let chartWidth = chart.clientWidth;
   new ResizeObserver(() => {
     if (chart.clientWidth === chartWidth) return;
     chartWidth = chart.clientWidth;
-    renderChart(selectedSeries(), Number(range.value));
+    renderChart(selectedSeries());
   }).observe(chart);
   renderProductVisibility();
 }
