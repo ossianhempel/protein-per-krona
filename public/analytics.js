@@ -25,17 +25,30 @@ function startAnalytics() {
 }
 
 if (location.hostname === productionHost) {
-  let preference;
-  try { preference = localStorage.getItem(preferenceKey); } catch {}
+  function readPreference() {
+    try { return localStorage.getItem(preferenceKey); } catch { return null; }
+  }
+  let preference = readPreference();
   let active = preference === 'allow';
   if (active) startAnalytics();
   choice.hidden = preference === 'allow' || preference === 'deny';
   settings.hidden = false;
+  function refreshConsent() {
+    const saved = readPreference();
+    if (saved === preference) return;
+    if (saved !== 'allow') window['ga-disable-' + measurementId] = true;
+    location.reload();
+  }
+  window.addEventListener('storage', refreshConsent);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) refreshConsent();
+  });
   settings.addEventListener('click', () => {
     choice.hidden = false;
     document.querySelector('#analytics-allow').focus();
   });
   function choose(value) {
+    preference = value;
     try { localStorage.setItem(preferenceKey, value); } catch {}
     choice.hidden = true;
     if (value === 'allow' && !active) {
