@@ -1,4 +1,5 @@
 // Each ID identifies one flavour, pack size and retailer. Define a new ID for a new variant.
+// Track a 750–1000 g pack for every product: larger packs are cheaper per gram and skew the ranking.
 export const catalog = [
   {
     id: 'xtend-whey-vanilla-840', brand: 'XTEND', name: 'Whey',
@@ -19,10 +20,10 @@ export const catalog = [
     url: 'https://www.bodypower.se/kosttillskott-1/protein/proteinpulver/north-nutrition-whey-vanilla-900g',
   },
   {
-    id: 'mutant-whey-vanilla-2270', brand: 'Mutant', name: 'Whey',
+    id: 'mutant-whey-vanilla-908', brand: 'Mutant', name: 'Whey',
     flavour: 'Vanilla Ice Cream', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat, hydrolyserat vassleprotein och vassleproteinisolat',
-    weight: 2270, protein: 22 / 37 * 100, retailer: 'Bodypower', source: 'bodypower', sku: '200600',
-    url: 'https://www.bodypower.se/kosttillskott-1/protein/proteinpulver/mutant-whey-vanilla-ice-cream-2-27kg',
+    weight: 908, protein: 22 / 37 * 100, retailer: 'Bodypower', source: 'bodypower', sku: '200597',
+    url: 'https://www.bodypower.se/kosttillskott-1/protein/proteinpulver/mutant-whey-vanilla-ice-cream-908g',
   },
   {
     id: 'atron-whey-vanilla', brand: 'Atron', name: 'Wheyprotein',
@@ -67,11 +68,10 @@ export const catalog = [
     url: 'https://tyngre.se/kosttillskott/proteinpulver/kasein/kasein-vaniljdrommar',
   },
   {
-    // The 750 g Creamy Vanilla tub (sku 6896-1) is out of stock; track the size that sells.
-    id: 'star-casein-vanilla-4020', brand: 'Star Nutrition', name: 'Supreme Casein',
+    id: 'star-casein-vanilla', brand: 'Star Nutrition', name: 'Supreme Casein',
     flavour: 'Creamy Vanilla', type: 'Kasein', ingredient: 'Mjölkproteinkoncentrat och kalciumkaseinat',
-    weight: 4020, protein: 80, retailer: 'Gymgrossisten', source: 'gymgrossisten', sku: '6896-10',
-    url: 'https://www.gymgrossisten.com/supreme-casein-4020g-creamy-vanilla/6896-10.html',
+    weight: 750, protein: 80, retailer: 'Gymgrossisten', source: 'gymgrossisten', sku: '6896-1',
+    url: 'https://www.gymgrossisten.com/supreme-casein-750g-creamy-vanilla/6896-1.html',
   },
   {
     id: 'body-casein-vanilla', brand: 'Body Science', name: 'Casein',

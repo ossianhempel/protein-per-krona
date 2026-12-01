@@ -42,7 +42,7 @@ npm run deploy
 
 [Föreslå en produkt på GitHub](https://github.com/ossianhempel/protein-per-krona/issues/new?title=Produktf%C3%B6rslag) och länka till butikens sida för den aktuella smaken och storleken.
 
-1. Lägg till en rad i [produktkatalogen](worker/catalog.js) med ett unikt produkt-ID, butikens variant-ID, produktlänk, smak, nettovikt och deklarerat protein i gram per 100 g. Ange proteinkällan enligt ingredienslistan. Sätt `vegan: true` för veganska varianter.
+1. Lägg till en rad i [produktkatalogen](worker/catalog.js) med ett unikt produkt-ID, butikens variant-ID, produktlänk, smak, nettovikt och deklarerat protein i gram per 100 g. Välj en förpackning på 750–1000 g, eftersom större förpackningar nästan alltid är billigare per gram och då inte går att jämföra. Ange proteinkällan enligt ingredienslistan. Sätt `vegan: true` för veganska varianter.
 2. Kör `npm run probe` och jämför priset med butikens pris för en enskild förpackning. Kör sedan `npm test`.
 3. Publicera med `npm run deploy`. Kommandot hämtar direkt dagens pris för produkter som saknar observationer, så att den nya produkten syns på webbplatsen utan att vänta på nästa dagliga prisinsamling. Misslyckas hämtningen kör du `npm run backfill` igen. Prishistoriken börjar med den första observationen.
 

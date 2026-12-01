@@ -143,3 +143,9 @@ test('a scheduled collection saves verified observations without erasing prices 
     sqlite.close();
   }
 });
+
+test('every product is a 750–1000 g pack so prices compare like for like', () => {
+  for (const { id, weight } of catalog) {
+    assert.ok(weight >= 750 && weight <= 1000, `${id} weighs ${weight} g`);
+  }
+});
