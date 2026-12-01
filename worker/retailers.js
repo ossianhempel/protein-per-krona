@@ -72,7 +72,8 @@ function normalizeOffer(offer) {
   return { status: 'ok', priceOre };
 }
 
-export async function fetchOffer(product, fetchPage = fetch) {
+// `pages` caches page bodies by URL, so flavours that share a page fetch it once.
+export async function fetchOffer(product, fetchPage = fetch, pages = new Map()) {
   async function fetchPageForStore(url, headers = {}) {
     const response = await fetchPage(url, {
       headers: {
@@ -81,13 +82,13 @@ export async function fetchOffer(product, fetchPage = fetch) {
         ...headers,
       },
       redirect: 'manual',
-      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response;
   }
 
-  if (product.source === 'bulk') return normalizeOffer(await readBulkOffer(product, fetchPageForStore));
-  const response = await fetchPageForStore(product.url);
-  return readOffer(await response.text(), product);
+  if (product.source === 'bulk') return normalizeOffer(await readBulkOffer(product, fetchPageForStore, pages));
+  const url = product.page ?? product.url;
+  if (!pages.has(url)) pages.set(url, fetchPageForStore(url).then((response) => response.text()));
+  return readOffer(await pages.get(url), product);
 }

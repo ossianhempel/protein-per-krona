@@ -8,11 +8,11 @@ Webbplatsen och den schemalagda prisinsamlingen körs på Cloudflare Workers. Cl
 
 ## Data
 
-- Varje rad avser en viss smak, förpackningsstorlek och butik. [Produktkatalogen](worker/catalog.js) anger vikt och protein från respektive näringsdeklaration.
-- En Cloudflare Worker hämtar publika butikspriser dagligen kl. 05.00 UTC. Cloudflare D1 lagrar högst en observation per produkt och svensk kalenderdag, även vid omkörning. Ett saknat pris lämnar en lucka i diagrammet.
+- Varje rad avser en produkt i en förpackningsstorlek på 750–1000 g hos en butik. Alla smaker i den storleken bevakas, och raden visar den smak som är billigast per gram protein den dagen. På så sätt syns en rea på en enskild smak. [Produktkatalogen](worker/catalog.js) anger vikt och protein per smak från respektive näringsdeklaration.
+- En Cloudflare Worker hämtar publika butikspriser dagligen mellan kl. 05.00 och 06.00 UTC, i omgångar om högst 40 förfrågningar. Cloudflare D1 lagrar högst en observation per produkt och svensk kalenderdag, även vid omkörning. Ett saknat pris lämnar en lucka i diagrammet.
 - Jämförpriset är butikspris i kronor delat med gram protein i förpackningen, multiplicerat med 100. Frakt och rabatter som kräver inloggning, rabattkod eller ett flerköp ingår inte.
 - Proteinkvalitet visas med ingrediensdata från [Mathai, Liu & Stein (2017), tabell 7](https://doi.org/10.1017/S0007114517000125). DIAAS för färdiga produkter är okänt. Tabellen rangordnar produkter efter pris.
-- [Prisdata i JSON](https://protein-per-krona.plate-snap-admin.workers.dev/api/prices) visar upp till 365 dagar. Priset anges i öre. Observationen sparar mängden protein som användes vid mätningen så att äldre jämförpriser förblir korrekta vid ändrade näringsvärden.
+- [Prisdata i JSON](https://protein-per-krona.plate-snap-admin.workers.dev/api/prices) visar upp till 365 dagar. Priset anges i öre. Observationen sparar smaken, vikten och mängden protein som användes vid mätningen så att äldre jämförpriser förblir korrekta vid ändrade näringsvärden.
 
 ## Kör lokalt
 
@@ -42,9 +42,9 @@ npm run deploy
 
 [Föreslå en produkt på GitHub](https://github.com/ossianhempel/protein-per-krona/issues/new?title=Produktf%C3%B6rslag) och länka till butikens sida för den aktuella smaken och storleken.
 
-1. Lägg till en rad i [produktkatalogen](worker/catalog.js) med ett unikt produkt-ID, butikens variant-ID, produktlänk, smak, nettovikt och deklarerat protein i gram per 100 g. Välj en förpackning på 750–1000 g, eftersom större förpackningar nästan alltid är billigare per gram och då inte går att jämföra. Ange proteinkällan enligt ingredienslistan. Sätt `vegan: true` för veganska varianter.
-2. Kör `npm run probe` och jämför priset med butikens pris för en enskild förpackning. Kör sedan `npm test`.
-3. Publicera med `npm run deploy`. Kommandot hämtar direkt dagens pris för produkter som saknar observationer, så att den nya produkten syns på webbplatsen utan att vänta på nästa dagliga prisinsamling. Misslyckas hämtningen kör du `npm run backfill` igen. Prishistoriken börjar med den första observationen.
+1. Lägg till en rad i [produktkatalogen](worker/catalog.js) med ett unikt produkt-ID, nettovikt och deklarerat protein i gram per 100 g. Lista alla smaker i förpackningsstorleken under `variants` med butikens variant-ID, länk och, om de skiljer sig, smakens egen vikt och protein. Ange `page` om en sida innehåller priserna för alla smaker, så hämtas den bara en gång. Välj en förpackning på 750–1000 g, eftersom större förpackningar nästan alltid är billigare per gram och då inte går att jämföra. Ange proteinkällan enligt ingredienslistan. Sätt `vegan: true` för veganska varianter.
+2. Kör `npm run probe` och jämför priset för varje smak med butikens pris för en enskild förpackning. Kör sedan `npm test`.
+3. Publicera med `npm run deploy`. Kommandot hämtar direkt dagens pris för produkter som saknar observationer, så att den nya produkten syns på webbplatsen utan att vänta på nästa dagliga prisinsamling. Misslyckas hämtningen kör du `npm run backfill` igen. Efter ändrade smaker uppdaterar `npm run backfill -- --all` dagens pris för alla produkter. Prishistoriken börjar med den första observationen.
 
 När ett nytt märke får en vassle läggs märkets kasein till samtidigt, om märket säljer ett.
 

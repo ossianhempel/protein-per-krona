@@ -7,7 +7,7 @@
     "dev": "wrangler dev --test-scheduled",
     "db:local": "wrangler d1 migrations apply PRICES --local",
     "db:remote": "wrangler d1 migrations apply PRICES --remote",
-    "deploy": "wrangler deploy && node worker/backfill.js",
+    "deploy": "wrangler d1 migrations apply PRICES --remote && wrangler deploy && node worker/backfill.js",
     "probe": "node worker/probe.js",
     "backfill": "node worker/backfill.js"
   },

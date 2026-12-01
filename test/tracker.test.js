@@ -4,11 +4,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { dayNumber, plotSegments, pricePer100g, priceRank } from '../public/prices.js';
 import { catalog } from '../worker/catalog.js';
-import worker, { collect } from '../worker/index.js';
+import { batches, flavoursOf, politeFetch, priceProduct, requestBudget } from '../worker/flavours.js';
+import worker, { batchFor, collect } from '../worker/index.js';
 import { fetchOffer, readOffer } from '../worker/retailers.js';
 
-const tyngre = catalog.find(({ id }) => id === 'tyngre-whey-vanilla');
-const core = catalog.find(({ source }) => source === 'core');
+const tyngre = flavoursOf(catalog.find(({ id }) => id === 'tyngre-whey-vanilla'))[0];
+const core = flavoursOf(catalog.find(({ id }) => id === 'core-whey-vanilla'))[0];
 
 function productPage(metadata) {
   return `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', ...metadata })}</script>`;
@@ -32,8 +33,8 @@ test('the price is for the exact variant and out-of-stock listings have no price
 });
 
 test('Gymgrossisten and MM Sports report the current one-bag price for the target variant', () => {
-  const star = catalog.find(({ source }) => source === 'gymgrossisten');
-  const body = catalog.find(({ source }) => source === 'mmsports');
+  const star = flavoursOf(catalog.find(({ id }) => id === 'star-whey80-vanilla'))[0];
+  const body = flavoursOf(catalog.find(({ id }) => id === 'body-whey100-vanilla'))[0];
   const starPage = `
     <div>Ord.pris 449 kr</div>
     <div itemprop="offers">
@@ -57,7 +58,7 @@ test('Gymgrossisten and MM Sports report the current one-bag price for the targe
 });
 
 test('a product group keeps the price tied to the requested Myprotein variant', () => {
-  const target = catalog.find(({ source }) => source === 'myprotein');
+  const target = flavoursOf(catalog.find(({ id }) => id === 'myprotein-impact-whey-vanilla'))[0];
   const variant = (sku, offers) => ({ '@type': 'Product', sku, offers });
   const data = { '@graph': [{ '@type': 'ProductGroup', hasVariant: [
     variant('wrong-flavour', offer(target, { price: 199 })),
@@ -69,7 +70,7 @@ test('a product group keeps the price tied to the requested Myprotein variant', 
 });
 
 test('Bulk uses the guest price and stock for the resolved Swedish variant', async () => {
-  const target = catalog.find(({ id }) => id === 'bulk-pure-whey-vanilla');
+  const target = flavoursOf(catalog.find(({ id }) => id === 'bulk-pure-whey-vanilla'))[0];
   const settings = ['x-api-key', 'environment-id', 'website-code', 'store-view-code', 'store-code', 'customer-group'];
   const priceForSku = (sku, inStock = true) => async (url, init) => {
     const request = new URL(url);
@@ -116,7 +117,9 @@ test('the chart connects adjacent observations and leaves a gap across missing d
 
 test('a scheduled collection saves verified observations without erasing prices on a failed same-day retry', async () => {
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('../migrations/0001_observations.sql', import.meta.url), 'utf8'));
+  for (const migration of ['0001_observations.sql', '0002_observed_flavour.sql']) {
+    sqlite.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
+  }
   try {
     const db = {
       prepare(sql) {
@@ -135,8 +138,8 @@ test('a scheduled collection saves verified observations without erasing prices 
 
     const response = await worker.fetch(new Request('https://tracker.example/api/prices'), { PRICES: db });
     const { products } = await response.json();
-    assert.deepEqual(products.find(({ id }) => id === tyngre.id).history.map(({ status, priceOre, proteinGrams }) =>
-      ({ status, priceOre, proteinGrams })), [{ status: 'ok', priceOre: 39995, proteinGrams: 675 }]);
+    assert.deepEqual(products.find(({ id }) => id === tyngre.id).history.map(({ status, priceOre, proteinGrams, flavour }) =>
+      ({ status, priceOre, proteinGrams, flavour })), [{ status: 'ok', priceOre: 39995, proteinGrams: tyngre.weight * tyngre.protein / 100, flavour: tyngre.flavour }]);
     assert.ok(products.filter(({ id }) => id !== tyngre.id).every(({ history }) =>
       history.length === 1 && history[0].status === 'error' && history[0].priceOre === null));
   } finally {
@@ -144,8 +147,59 @@ test('a scheduled collection saves verified observations without erasing prices 
   }
 });
 
-test('every product is a 750–1000 g pack so prices compare like for like', () => {
-  for (const { id, weight } of catalog) {
-    assert.ok(weight >= 750 && weight <= 1000, `${id} weighs ${weight} g`);
+test('every flavour is a 750–1000 g pack so prices compare like for like', () => {
+  for (const { id, flavour, weight, protein } of catalog.flatMap(flavoursOf)) {
+    assert.ok(weight >= 750 && weight <= 1000, `${id} ${flavour} weighs ${weight} g`);
+    assert.ok(protein > 0 && protein < 100 && flavour, `${id} ${flavour} needs a flavour and protein figure`);
   }
+});
+
+test('a product takes the price of its cheapest flavour per gram of protein', async () => {
+  const product = {
+    id: 'demo', source: 'shopify', weight: 1000, protein: 80, page: 'https://shop.example/whey',
+    variants: [
+      { flavour: 'Vanilj', url: 'https://shop.example/whey?variant=1' },
+      // Cheaper per pack, but less protein makes it dearer per gram of protein.
+      { flavour: 'Choklad', url: 'https://shop.example/whey?variant=2', protein: 60 },
+      { flavour: 'Jordgubb', url: 'https://shop.example/whey?variant=3', weight: 900 },
+      { flavour: 'Kola', url: 'https://shop.example/whey?variant=4' },
+    ],
+  };
+  const prices = { 1: [400, 'InStock'], 2: [320, 'InStock'], 3: [355, 'InStock'], 4: [100, 'OutOfStock'] };
+  const offers = Object.entries(prices).map(([variant, [price, stock]]) => ({
+    '@type': 'Offer', url: `https://shop.example/whey?variant=${variant}`, price, priceCurrency: 'SEK',
+    availability: `https://schema.org/${stock}`,
+  }));
+  let requests = 0;
+  const fetchPage = async (url) => {
+    requests += 1;
+    assert.equal(url, product.page);
+    return new Response(productPage({ offers }));
+  };
+  assert.deepEqual(await priceProduct(product, fetchPage),
+    { status: 'ok', priceOre: 35500, flavour: 'Jordgubb', weight: 900, proteinGrams: 720 });
+  assert.equal(requests, 1);
+
+  const soldOut = offers.map((offer) => ({ ...offer, availability: 'https://schema.org/OutOfStock' }));
+  assert.equal((await priceProduct(product, async () => new Response(productPage({ offers: soldOut })))).status, 'unavailable');
+  assert.equal((await priceProduct(product, async () => new Response(null, { status: 503 }))).status, 'error');
+});
+
+test('the catalog splits into batches that fit the cron runs and the request limit', () => {
+  const runs = batches(catalog);
+  assert.ok(runs.length <= 12, `${runs.length} batches need more than one hour of five-minute runs`);
+  assert.deepEqual(runs.flat().map(({ id }) => id), catalog.map(({ id }) => id));
+  assert.deepEqual(batchFor(Date.UTC(2026, 11, 1, 5, 0)), runs[0]);
+  assert.deepEqual(batchFor(Date.UTC(2026, 11, 1, 5, 55)), runs[11] ?? []);
+  const oversized = { id: 'huge', source: 'tyngre', weight: 900, protein: 80,
+    variants: Array.from({ length: requestBudget + 1 }, (_, index) => ({ flavour: `${index}`, url: `https://x.example/${index}` })) };
+  assert.throws(() => batches([oversized]), /huge needs/);
+});
+
+test('a rate-limited shop is retried after a wait', async () => {
+  const statuses = [429, 429, 200];
+  const fetchPage = politeFetch(async () => new Response(null, { status: statuses.shift() }), 1);
+  assert.equal((await fetchPage('https://shop.example/a')).status, 200);
+  const alwaysLimited = politeFetch(async () => new Response(null, { status: 429 }), 1);
+  assert.equal((await alwaysLimited('https://shop.example/a')).status, 429);
 });

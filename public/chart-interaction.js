@@ -1,3 +1,5 @@
+import { flavourLabel } from './prices.js';
+
 const brandLogos = {
   'Star Nutrition': 'star-nutrition.png',
   'Body Science': 'body-science.png',
@@ -53,10 +55,11 @@ function nearestObservation(plots, position, radius, dotRadius) {
 function offerDetails(product, point) {
   const observedDate = new Date(point.day * dayMilliseconds);
   const day = observedDate.toISOString().slice(0, 10);
-  const { priceOre } = product.history.find((entry) => entry.day === day);
+  const observation = product.history.find((entry) => entry.day === day);
+  const { priceOre } = observation;
   return {
     dateLabel: date.format(observedDate),
-    variant: `${product.flavour} · ${product.weight.toLocaleString('sv-SE')} g`,
+    variant: flavourLabel(product, observation),
     normalized: sek.format(point.price),
     pack: `${sek.format(priceOre / 100)} hos ${product.retailer}`,
   };

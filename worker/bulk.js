@@ -8,7 +8,7 @@ const catalogQuery = `
     }
   }`;
 
-export async function readBulkOffer(product, fetchPage) {
+export async function readBulkOffer(product, fetchPage, pages = new Map()) {
   const listing = new URL(product.url);
   const sku = listing.pathname.split('/').at(-1).toUpperCase();
   // Bulk's Swedish storefront supplies the option IDs in its public variant links.
@@ -17,8 +17,9 @@ export async function readBulkOffer(product, fetchPage) {
     throw new Error('Invalid Bulk variant options');
   }
   const optionIds = options.map((option) => btoa(`configurable/${option.replace('-', '/')}`));
-  const config = await fetchPage(`${origin}/se/configs.json?sheet=prod&v=021225`);
-  const storefront = Object.fromEntries((await config.json()).data.map(({ key, value }) => [key, value]));
+  const configUrl = `${origin}/se/configs.json?sheet=prod&v=021225`;
+  if (!pages.has(configUrl)) pages.set(configUrl, fetchPage(configUrl).then((response) => response.text()));
+  const storefront = Object.fromEntries(JSON.parse(await pages.get(configUrl)).data.map(({ key, value }) => [key, value]));
   const headers = {
     'Content-Type': 'application/json',
     'X-API-Key': storefront['commerce-x-api-key'],

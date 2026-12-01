@@ -1,10 +1,11 @@
-import { dayNumber, priceRank, pricePer100g } from './prices.js';
+import { dayNumber, flavourLabel, observedFlavour, priceRank, pricePer100g } from './prices.js';
 import { colourFor, createSwatch, drawChart } from './chart.js';
 
 const select = (id) => document.getElementById(id);
 const sek = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 2 });
 const cost = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const number = new Intl.NumberFormat('sv-SE');
+const protein = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 1 });
 const date = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'long', timeZone: 'Europe/Stockholm' });
 const time = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Stockholm' });
 
@@ -20,7 +21,7 @@ function productName(product) {
 
 function productLink(product) {
   const link = document.createElement('a');
-  link.href = product.url;
+  link.href = observedFlavour(product, product.history.at(-1)).url;
   link.textContent = productName(product);
   return link;
 }
@@ -41,7 +42,7 @@ function renderRecommendation(product, today) {
   link.className = 'recommendation-link';
   const meta = document.createElement('span');
   meta.className = 'recommendation-meta';
-  meta.textContent = `${product.flavour} · ${number.format(product.weight)} g · hos ${product.retailer}${priceDate}`;
+  meta.textContent = `${flavourLabel(product, last)} · hos ${product.retailer}${priceDate}`;
   info.append(link, meta);
 
   const metric = document.createElement('div');
@@ -84,8 +85,9 @@ function renderProducts(products, today) {
     row.dataset.productId = product.id;
     const name = cell(row);
     name.append(productLink(product));
-    addNote(name, `${product.flavour} · ${number.format(product.weight)} g`);
-    addNote(name, `${product.ingredient} · ${number.format(product.protein)} g protein / 100 g`);
+    const observed = product.history.at(-1);
+    addNote(name, flavourLabel(product, observed));
+    addNote(name, `${product.ingredient} · ${protein.format(observedFlavour(product, observed).protein)} g protein / 100 g`);
     const last = product.history.at(-1);
     const price = priceRank(product, today);
     const comparable = Number.isFinite(price);
