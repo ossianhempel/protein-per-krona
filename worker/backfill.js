@@ -1,21 +1,34 @@
 // Records today's price for catalog products that have no observations yet, so a newly
 // added product appears on the site right after deploy instead of after the next daily run.
 // `--all` refreshes today's price for every product, for example after its flavours change.
+// `--mac` collects the products marked `collector: 'mac'`; a daily launchd job on the Mac mini
+// runs it (see mac/README.md).
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { catalog } from './catalog.js';
 import { politeFetch, priceProduct } from './flavours.js';
 
 const location = process.argv.includes('--local') ? '--local' : '--remote';
 
+// Runs Wrangler through this Node binary so the script needs no PATH, as under launchd.
+const root = fileURLToPath(new URL('..', import.meta.url));
+const wrangler = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));
+
 function d1(sql) {
-  const output = execFileSync('npx', ['wrangler', 'd1', 'execute', 'PRICES', location, '--json', '--command', sql],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  const output = execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'PRICES', location, '--json', '--command', sql],
+    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   return JSON.parse(output)[0].results;
 }
 
-const known = new Set(d1('SELECT DISTINCT product_id FROM observations').map(({ product_id }) => product_id));
-const refreshAll = process.argv.includes('--all');
-const added = refreshAll ? catalog : catalog.filter(({ id }) => !known.has(id));
+function selectProducts() {
+  if (process.argv.includes('--mac')) return catalog.filter(({ collector }) => collector === 'mac');
+  if (process.argv.includes('--all')) return catalog;
+  const known = new Set(d1('SELECT DISTINCT product_id FROM observations').map(({ product_id }) => product_id));
+  return catalog.filter(({ id }) => !known.has(id));
+}
+
+console.log(new Date().toISOString(), 'Collecting prices', process.argv.slice(2).join(' '));
+const added = selectProducts();
 if (added.length === 0) {
   console.log('No new products to fetch.');
   process.exit(0);
@@ -30,7 +43,8 @@ await Promise.all(added.map(async (product) => {
   const { status, priceOre, proteinGrams, flavour, weight } = await priceProduct(product, fetchPage);
   console.log(product.id, status, priceOre, flavour ?? '');
   if (status === 'error') {
-    // Leave the product without observations so the next run retries it.
+    // Write nothing: a new product stays new so the next run retries it, and an
+    // existing product keeps its last price instead of an error.
     process.exitCode = 1;
     return;
   }

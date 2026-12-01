@@ -4,6 +4,8 @@
 // A variant inherits the product's `weight` and `protein` unless it declares its own. Keep the
 // flavour tracked before flavour tracking first: older observations are attributed to it.
 // `page` is fetched once for all flavours when that page lists every flavour's price.
+// `collector: 'mac'` marks products whose shop blocks Cloudflare Workers; the Mac mini collects
+// them every morning instead (see mac/README.md).
 export const catalog = [
   {
     id: 'xtend-whey-vanilla-840', brand: 'XTEND', name: 'Whey',
@@ -57,7 +59,7 @@ export const catalog = [
     // Atron declares one nutrition table for every flavour.
     id: 'atron-whey-vanilla', brand: 'Atron', name: 'Wheyprotein',
     type: 'Vassle', ingredient: 'Vassleproteinkoncentrat',
-    weight: 750, protein: 73.8, retailer: 'Atron', source: 'shopify',
+    weight: 750, protein: 73.8, retailer: 'Atron', source: 'shopify', collector: 'mac',
     page: 'https://atronstore.com/products/wheyprotein-750g?variant=53300758544727',
     variants: [
       { flavour: 'Vaniljdrömmar', url: 'https://atronstore.com/products/wheyprotein-750g?variant=53300758544727' },
@@ -74,7 +76,7 @@ export const catalog = [
   {
     id: 'ironvision-whey-brownie', brand: 'IronVision', name: 'Whey',
     type: 'Vassle', ingredient: 'Vassleproteinkoncentrat',
-    weight: 750, protein: 69.5, retailer: 'IronVision', source: 'shopify',
+    weight: 750, protein: 69.5, retailer: 'IronVision', source: 'shopify', collector: 'mac',
     variants: [
       { flavour: 'Brownie', url: 'https://ironvisionstore.com/products/whey-cinnamon-cereal-copy?variant=52941573325142' },
       { flavour: 'Cinnamon Cereal', url: 'https://ironvisionstore.com/products/whey-cinnamon-cereal?variant=52175774187862', protein: 74.1 },
@@ -315,7 +317,7 @@ export const catalog = [
     // GAAM's Chocolate Coconut has no declared nutrition table, so it is not tracked.
     id: 'gaam-casein-vanilla', brand: 'GAAM', name: 'Casein',
     type: 'Kasein', ingredient: 'Mjölkproteinkoncentrat',
-    weight: 750, protein: 74, retailer: 'Proteinbolaget', source: 'proteinbolaget',
+    weight: 750, protein: 74, retailer: 'Proteinbolaget', source: 'proteinbolaget', collector: 'mac',
     page: 'https://proteinbolaget.se/products/gaam-casein-750-g?variant=53563670102354',
     variants: [
       { flavour: 'Vanilla Dream', sku: 'PB-57526-16', url: 'https://proteinbolaget.se/products/gaam-casein-750-g?variant=53563670102354' },
@@ -416,7 +418,7 @@ export const catalog = [
   {
     id: 'gaam-whey-vanilla', brand: 'GAAM', name: 'Whey',
     type: 'Vassle', ingredient: 'Vassleproteinkoncentrat',
-    weight: 900, protein: 74, retailer: 'Proteinbolaget', source: 'proteinbolaget',
+    weight: 900, protein: 74, retailer: 'Proteinbolaget', source: 'proteinbolaget', collector: 'mac',
     page: 'https://proteinbolaget.se/products/gaam-whey-900-g?variant=53563808317778',
     variants: [
       { flavour: 'Delicious Vanilla', sku: 'PB-3351-1', url: 'https://proteinbolaget.se/products/gaam-whey-900-g?variant=53563808317778' },

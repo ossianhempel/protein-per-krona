@@ -186,9 +186,14 @@ test('a product takes the price of its cheapest flavour per gram of protein', as
 });
 
 test('the catalog splits into batches that fit the cron runs and the request limit', () => {
-  const runs = batches(catalog);
+  const workerProducts = catalog.filter(({ collector }) => collector !== 'mac');
+  const runs = batches(workerProducts);
   assert.ok(runs.length <= 12, `${runs.length} batches need more than one hour of five-minute runs`);
-  assert.deepEqual(runs.flat().map(({ id }) => id), catalog.map(({ id }) => id));
+  assert.deepEqual(runs.flat().map(({ id }) => id), workerProducts.map(({ id }) => id));
+  // Shops that block Cloudflare Workers are left to the Mac mini.
+  const scheduled = new Set(Array.from({ length: 12 }, (_, slot) => batchFor(Date.UTC(2026, 11, 1, 5, slot * 5)))
+    .flat().map(({ id }) => id));
+  for (const { id, collector } of catalog) assert.equal(scheduled.has(id), collector !== 'mac', id);
   assert.deepEqual(batchFor(Date.UTC(2026, 11, 1, 5, 0)), runs[0]);
   assert.deepEqual(batchFor(Date.UTC(2026, 11, 1, 5, 55)), runs[11] ?? []);
   const oversized = { id: 'huge', source: 'tyngre', weight: 900, protein: 80,

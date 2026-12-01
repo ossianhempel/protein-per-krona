@@ -32,7 +32,10 @@ export async function collect(db, scheduledTime, fetchPage = politeFetch(), prod
   if (saved === 0) throw new Error('No retailer offers could be read');
 }
 
-export function batchFor(scheduledTime, products = catalog) {
+// Some shops refuse requests from Cloudflare Workers; the Mac mini collects those (see mac/README.md).
+const workerProducts = catalog.filter(({ collector }) => collector !== 'mac');
+
+export function batchFor(scheduledTime, products = workerProducts) {
   const slot = Math.floor(new Date(scheduledTime).getUTCMinutes() / batchMinutes);
   return batches(products)[slot] ?? [];
 }
@@ -55,7 +58,7 @@ export default {
     `).bind(id, since)));
 
     const products = catalog.map((product, index) => {
-      const { source, sku, variant, page, variants, ...shared } = product;
+      const { source, sku, variant, page, variants, collector, ...shared } = product;
       return {
         ...shared,
         flavours: flavoursOf(product).map(({ flavour, url, weight, protein }) => ({ flavour, url, weight, protein })),
