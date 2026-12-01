@@ -1,6 +1,12 @@
 // Each ID identifies one flavour, pack size and retailer. Define a new ID for a new variant.
 export const catalog = [
   {
+    id: 'xtend-whey-vanilla-840', brand: 'XTEND', name: 'Whey',
+    flavour: 'Vanilla Ice Cream', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat, hydrolyserat vassleprotein och vassleproteinisolat',
+    weight: 840, protein: 73, retailer: 'Fitnessnord', source: 'fitnessnord', sku: 'XTEND-WheyProtein(30serv)-VanillaIceCream',
+    url: 'https://www.fitnessnord.com/se/xtend-whey-protein-30-serv',
+  },
+  {
     id: 'bsc-whey-vanilla-900', brand: 'BSc', name: 'Whey',
     flavour: 'Vanilla', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat och tillsatt L-leucin',
     weight: 900, protein: 74, retailer: 'Apotea', source: 'apotea', sku: '469369',

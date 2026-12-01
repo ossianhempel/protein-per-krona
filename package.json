@@ -7,8 +7,9 @@
     "dev": "wrangler dev --test-scheduled",
     "db:local": "wrangler d1 migrations apply PRICES --local",
     "db:remote": "wrangler d1 migrations apply PRICES --remote",
-    "deploy": "wrangler deploy",
-    "probe": "node worker/probe.js"
+    "deploy": "wrangler deploy && node worker/backfill.js",
+    "probe": "node worker/probe.js",
+    "backfill": "node worker/backfill.js"
   },
   "devDependencies": {
     "wrangler": "4.166.0"

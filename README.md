@@ -44,9 +44,11 @@ npm run deploy
 
 1. Lägg till en rad i [produktkatalogen](worker/catalog.js) med ett unikt produkt-ID, butikens variant-ID, produktlänk, smak, nettovikt och deklarerat protein i gram per 100 g. Ange proteinkällan enligt ingredienslistan. Sätt `vegan: true` för veganska varianter.
 2. Kör `npm run probe` och jämför priset med butikens pris för en enskild förpackning. Kör sedan `npm test`.
-3. Publicera Worker-ändringen. Den dagliga prisinsamlingen tar med den nya produkten vid nästa körning. Prishistoriken börjar med den första observationen.
+3. Publicera med `npm run deploy`. Kommandot hämtar direkt dagens pris för produkter som saknar observationer, så att den nya produkten syns på webbplatsen utan att vänta på nästa dagliga prisinsamling. Misslyckas hämtningen kör du `npm run backfill` igen. Prishistoriken börjar med den första observationen.
 
-Gymgrossisten, MM Sports, Svenskt Kosttillskott, Tyngre, Bulk, Proteinbolaget, Myprotein, Bodypower och Apotea stöds. En butik med ett nytt prisformat behöver stöd i [prisinsamlingen](worker/retailers.js).
+När ett nytt märke får en vassle läggs märkets kasein till samtidigt, om märket säljer ett.
+
+Gymgrossisten, MM Sports, Svenskt Kosttillskott, Tyngre, Bulk, Proteinbolaget, Myprotein, Bodypower, Apotea och Fitnessnord stöds. En butik med ett nytt prisformat behöver stöd i [prisinsamlingen](worker/retailers.js).
 
 ## Licens
 
