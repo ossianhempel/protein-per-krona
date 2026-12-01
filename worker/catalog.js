@@ -67,6 +67,50 @@ export const catalog = [
     url: 'https://tyngre.se/kosttillskott/proteinpulver/kasein/kasein-vaniljdrommar',
   },
   {
+    // The 750 g Creamy Vanilla tub (sku 6896-1) is out of stock; track the size that sells.
+    id: 'star-casein-vanilla-4020', brand: 'Star Nutrition', name: 'Supreme Casein',
+    flavour: 'Creamy Vanilla', type: 'Kasein', ingredient: 'Mjölkproteinkoncentrat och kalciumkaseinat',
+    weight: 4020, protein: 80, retailer: 'Gymgrossisten', source: 'gymgrossisten', sku: '6896-10',
+    url: 'https://www.gymgrossisten.com/supreme-casein-4020g-creamy-vanilla/6896-10.html',
+  },
+  {
+    id: 'body-casein-vanilla', brand: 'Body Science', name: 'Casein',
+    flavour: 'French Vanilla', type: 'Kasein', ingredient: 'Mjölkproteinkoncentrat',
+    weight: 750, protein: 79, retailer: 'MM Sports', source: 'mmsports', sku: '2350970003-010', variant: '55508',
+    url: 'https://www.mmsports.se/kosttillskott/protein/kasein/body-science-casein.html?variantid=55508',
+  },
+  {
+    id: 'core-casein-vanilla', brand: 'Core', name: 'Casein',
+    flavour: 'Vanilj', type: 'Kasein', ingredient: 'Mjölkproteinkoncentrat och vassleproteinkoncentrat',
+    weight: 750, protein: 80, retailer: 'Svenskt Kosttillskott', source: 'core', sku: '23945',
+    url: 'https://www.svensktkosttillskott.se/core-casein?da=1-6,14-58',
+  },
+  {
+    id: 'bulk-casein-vanilla', brand: 'Bulk', name: 'Micellärt kasein',
+    flavour: 'Vanilj', type: 'Kasein', ingredient: 'Micellärt kasein',
+    weight: 1000, protein: 78, retailer: 'Bulk', source: 'bulk', sku: 'BPB-MCAS-VANI-1000-V2',
+    url: 'https://www.bulk.com/se/products/micellar-kasein-se/bpb-mpi9-0000?o=MTc5LTI1LDE3OC0yNg%3D%3D',
+  },
+  {
+    id: 'optimum-gold-standard-casein-vanilla', brand: 'Optimum Nutrition', name: 'Gold Standard 100% Casein',
+    flavour: 'Creamy Vanilla', type: 'Kasein', ingredient: 'Micellärt kasein',
+    weight: 908, protein: 72.6, retailer: 'Gymgrossisten', source: 'gymgrossisten', sku: '6947-003',
+    url: 'https://www.gymgrossisten.com/100-casein-gold-std-908-g-creamy-vanilla/6947-003.html',
+  },
+  {
+    id: 'gaam-casein-vanilla', brand: 'GAAM', name: 'Casein',
+    flavour: 'Vanilla Dream', type: 'Kasein', ingredient: 'Mjölkproteinkoncentrat',
+    weight: 750, protein: 74, retailer: 'Proteinbolaget', source: 'proteinbolaget', sku: 'PB-57526-16',
+    url: 'https://proteinbolaget.se/products/gaam-casein-750-g?variant=53563670102354',
+  },
+  {
+    // Myprotein declares nutrition only for the unflavoured variant.
+    id: 'myprotein-casein-unflavoured', brand: 'Myprotein', name: 'Slow Release-Kasein',
+    flavour: 'Naturell', type: 'Kasein', ingredient: 'Micellärt kasein',
+    weight: 900, protein: 76, retailer: 'Myprotein', source: 'myprotein', sku: '17887189',
+    url: 'https://www.myprotein.se/p/kosttillskott/slow-release-kasein/10798909/?variation=17887189',
+  },
+  {
     id: 'star-soy-vanilla', brand: 'Star Nutrition', name: 'Soy Protein Isolate',
     flavour: 'Vanilj', type: 'Soja', ingredient: 'Sojaproteinisolat', vegan: true,
     weight: 1000, protein: 82.1, retailer: 'Gymgrossisten', source: 'gymgrossisten', sku: '6321-034',

@@ -69,7 +69,7 @@ test('a product group keeps the price tied to the requested Myprotein variant', 
 });
 
 test('Bulk uses the guest price and stock for the resolved Swedish variant', async () => {
-  const target = catalog.find(({ source }) => source === 'bulk');
+  const target = catalog.find(({ id }) => id === 'bulk-pure-whey-vanilla');
   const settings = ['x-api-key', 'environment-id', 'website-code', 'store-view-code', 'store-code', 'customer-group'];
   const priceForSku = (sku, inStock = true) => async (url, init) => {
     const request = new URL(url);
