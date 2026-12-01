@@ -1,6 +1,18 @@
 // Each ID identifies one flavour, pack size and retailer. Define a new ID for a new variant.
 export const catalog = [
   {
+    id: 'bsc-whey-vanilla-900', brand: 'BSc', name: 'Whey',
+    flavour: 'Vanilla', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat och tillsatt L-leucin',
+    weight: 900, protein: 74, retailer: 'Apotea', source: 'apotea', sku: '469369',
+    url: 'https://www.apotea.se/bsc-whey-vanilla-900-g',
+  },
+  {
+    id: 'north-nutrition-whey-vanilla-900', brand: 'North Nutrition', name: 'Whey',
+    flavour: 'Vanilla', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat och skummjölk',
+    weight: 900, protein: 73, retailer: 'Bodypower', source: 'bodypower', sku: '200710',
+    url: 'https://www.bodypower.se/kosttillskott-1/protein/proteinpulver/north-nutrition-whey-vanilla-900g',
+  },
+  {
     id: 'mutant-whey-vanilla-2270', brand: 'Mutant', name: 'Whey',
     flavour: 'Vanilla Ice Cream', type: 'Vassle', ingredient: 'Vassleproteinkoncentrat, hydrolyserat vassleprotein och vassleproteinisolat',
     weight: 2270, protein: 22 / 37 * 100, retailer: 'Bodypower', source: 'bodypower', sku: '200600',

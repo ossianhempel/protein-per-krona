@@ -46,7 +46,7 @@ npm run deploy
 2. Kör `npm run probe` och jämför priset med butikens pris för en enskild förpackning. Kör sedan `npm test`.
 3. Publicera Worker-ändringen. Den dagliga prisinsamlingen tar med den nya produkten vid nästa körning. Prishistoriken börjar med den första observationen.
 
-Gymgrossisten, MM Sports, Svenskt Kosttillskott, Tyngre, Bulk, Proteinbolaget, Myprotein och Bodypower stöds. En butik med ett nytt prisformat behöver stöd i [prisinsamlingen](worker/retailers.js).
+Gymgrossisten, MM Sports, Svenskt Kosttillskott, Tyngre, Bulk, Proteinbolaget, Myprotein, Bodypower och Apotea stöds. En butik med ett nytt prisformat behöver stöd i [prisinsamlingen](worker/retailers.js).
 
 ## Licens
 
