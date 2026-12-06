@@ -1,8 +1,8 @@
 # Prisinsamling på Mac mini
 
-Några butiker på Shopify nekar förfrågningar från Cloudflare Workers sedan 1 december 2026. De svarar med en "Access denied"-sida, medan samma sidor går att hämta från en vanlig dator. Det gäller Atron, IronVision och Proteinbolaget (GAAM).
+Några butiker nekar förfrågningar från Cloudflare Workers. Atron, IronVision och Proteinbolaget (GAAM) svarar med en "Access denied"-sida sedan 1 december 2026, medan samma sidor går att hämta från en vanlig dator. Apotea svarar 403 på Workerns förfrågan kl. 05.00 UTC (06.00 svensk tid), men sidorna går att hämta från Macen.
 
-Produkterna från de butikerna har `collector: 'mac'` i [produktkatalogen](../worker/catalog.js). Workerns dagliga prisinsamling hoppar över dem. I stället hämtar Mac mini deras priser varje morgon kl. 06.30 svensk tid och skriver dem till samma D1-databas. Mac mini är alltid på.
+Produkterna från de butikerna har `collector: 'mac'` i [produktkatalogen](../worker/catalog.js), inklusive BSc från Apotea. Workerns dagliga prisinsamling hoppar över dem. I stället hämtar Mac mini deras priser varje morgon kl. 06.30 svensk tid och skriver dem till samma D1-databas. Mac mini är alltid på.
 
 ## Så fungerar det
 

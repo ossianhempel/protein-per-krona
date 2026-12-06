@@ -4,8 +4,8 @@
 // A variant inherits the product's `weight` and `protein` unless it declares its own. Keep the
 // flavour tracked before flavour tracking first: older observations are attributed to it.
 // `page` is fetched once for all flavours when that page lists every flavour's price.
-// `collector: 'mac'` marks products whose shop blocks Cloudflare Workers; the Mac mini collects
-// them every morning instead (see mac/README.md).
+// `collector: 'mac'` marks products whose shop refuses the Worker's morning request; the Mac mini
+// collects them every morning instead (see mac/README.md).
 export const catalog = [
   {
     id: 'xtend-whey-vanilla-840', brand: 'XTEND', name: 'Whey',
@@ -17,9 +17,10 @@ export const catalog = [
     ],
   },
   {
+    // Apotea answers 403 to the Worker's 05:00 UTC collection but serves the same pages to the Mac.
     id: 'bsc-whey-vanilla-900', brand: 'BSc', name: 'Whey',
     type: 'Vassle', ingredient: 'Vassleproteinkoncentrat och tillsatt L-leucin',
-    weight: 900, protein: 74, retailer: 'Apotea', source: 'apotea',
+    weight: 900, protein: 74, retailer: 'Apotea', source: 'apotea', collector: 'mac',
     variants: [
       { flavour: 'Vanilla', sku: '469369', url: 'https://www.apotea.se/bsc-whey-vanilla-900-g' },
       { flavour: 'Cookies & Cream', sku: '469367', url: 'https://www.apotea.se/bsc-whey-cookies-cream-900-g', protein: 72 },
